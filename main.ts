@@ -31,6 +31,19 @@ if (!existsSync(join(here, 'game', 'index.html'))) {
   process.exit(1);
 }
 
+// Same early guard for screenshots/: the dossier needs at least one PNG/JPEG (first by name is the
+// cover), so fail before copying when the folder is absent or holds no image file.
+const shotsSource = join(here, 'screenshots');
+if (!existsSync(shotsSource)) {
+  console.error('main.ts: screenshots/ is missing beside this file; nothing was copied');
+  process.exit(1);
+}
+const shotImages = readdirSync(shotsSource).filter((name) => /\.(png|jpe?g)$/i.test(name));
+if (shotImages.length === 0) {
+  console.error('main.ts: screenshots/ holds no PNG or JPEG image; nothing was copied');
+  process.exit(1);
+}
+
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
 mkdirSync(join(out, 'screenshots'), { recursive: true });
