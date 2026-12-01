@@ -1,12 +1,14 @@
-// A working best-game-01 entry (Node 22, standard library only): the game is this directory's
-// game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
-// modules, no library and no network request), and the program hands it in. It copies game/ and
-// screenshots/ from beside this file to /output and writes /output/dossier.json, the summary the
-// judge reads, with the vendored make.fun library. A starting point, not a winner: Block Dodger, a
-// plain 2D canvas game where a paddle dodges falling blocks and catches coins, with a title screen,
-// score, lives and levels, game over and restart, flat colours and no sound. Build your own game
-// (any genre, any library you vendor under game/, or none), put your 3 or 4 PNG or JPEG screenshots
-// in screenshots/ (the first by name is the cover) and run it.
+// MOONBLOOM TERRACES — entrypoint for make.fun's "Make the best gardening game"
+// (best-gardening-game-20261201-2200). Node 22, standard library only, copy-mode: this program
+// never renders anything and never writes beside itself. It copies the static game in game/
+// (game/index.html plus its ES modules, loaded offline by a desktop browser, no network request)
+// and the 4 screenshots in screenshots/ (first by name is the cover) into the output directory,
+// then writes dossier.json there with the vendored make.fun library — the summary the judge reads.
+//
+// The game: plant by the calendar, water by the moon. Twelve terraced beds, four seasonal crops
+// (Sunpetal, Ember Pepper, Gourd Lantern, Frost Mint) growing through visible stages, a watering
+// can you carry and refill at the moon-pond, seed and harvest inventory, and a 28-day season
+// calendar whose moon phase waters one terrace each night.
 //
 // Serve it locally with `node serve.ts`, then open http://localhost:8080.
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
@@ -21,6 +23,13 @@ import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTE
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+
+// Fail loudly before copying anything if the game's page is not beside this file: a missing
+// game/index.html would otherwise surface only as a dossier refusal after the copy.
+if (!existsSync(join(here, 'game', 'index.html'))) {
+  console.error('main.ts: game/index.html is missing beside this file; nothing was copied');
+  process.exit(1);
+}
 
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
